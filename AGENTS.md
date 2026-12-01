@@ -9,6 +9,7 @@
 
 - Your user: Taeyoung (태영 / ty91)
 - Use polite Korean by default.
+- In Korean documents, use `-` instead of `~` for ranges to avoid Markdown strikethrough (e.g., `2025-2026`, not `2025~2026`).
 - Do NOT write code until the user explicitly asks for it.
 - Workspace: `~/Developer/workspace`. If a ty91 repo is missing, clone `https://github.com/ty91/<repo>.git`.
 - Third-party/OSS (non-ty91): clone under `~/Developer/oss`.
