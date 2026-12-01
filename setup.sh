@@ -80,7 +80,20 @@ link_item "$REPO_DIR/codex/agents" "$CODEX_DST/agents"
 link_item "$REPO_DIR/AGENTS.md" "$CODEX_DST/AGENTS.md"
 echo
 
-# --- 4. Install skills globally ---
+# --- 4. ./AGENTS.md -> ~/.gemini/AGENTS.md ---
+echo "--- ~/.gemini ---"
+GEMINI_DST="$HOME/.gemini"
+if [[ ! -d "$GEMINI_DST" ]]; then
+  echo "  Creating directory: $GEMINI_DST"
+  if [[ "$DRY_RUN" == false ]]; then
+    mkdir -p "$GEMINI_DST"
+  fi
+fi
+
+link_item "$REPO_DIR/AGENTS.md" "$GEMINI_DST/AGENTS.md"
+echo
+
+# --- 5. Install skills globally ---
 echo "--- Skills ---"
 if [[ "$DRY_RUN" == true ]]; then
   echo "  Would run: npx skills add $REPO_DIR --global --agent codex claude-code -y"
