@@ -7,14 +7,14 @@
 | 영역 | 담당 | 발동 조건과 완료 기준 |
 |---|---|---|
 | 진입점 | [swe](../skills/engineering/swe/SKILL.md) | 명시적 호출 후 요청을 Feature, Bug fix, Refactoring, Design, Verification, Review 중 하나로 분류하고 해당 플레이북과 소유 스킬을 읽습니다. |
-| 실행 | [implement](../skills/engineering/implement/SKILL.md), [implement-issue](../skills/engineering/implement-issue/SKILL.md) | 할당된 구현 작업의 범위·체크포인트·완료를 관리합니다. 설계는 architect, 검증은 verify, 검토는 autoreview에 연결합니다. |
+| 실행 | [implement](../skills/engineering/implement/SKILL.md) | 할당된 구현 작업의 범위·체크포인트·완료를 관리합니다. 설계는 architect, 검증은 verify, 검토는 autoreview에 연결합니다. |
 | 설계 | [architect](../skills/engineering/architect/SKILL.md) | 계약·상태·소유권·모듈 책임을 만들거나 변경할 때 사용합니다. 호출 사례에서 구조를 도출하고 서로 다른 후보를 비교해 계약·선택 이유·검증 방법을 확정합니다. |
 | 검증 | [verify](../skills/engineering/verify/SKILL.md) | 행동·불변식·경계의 증거를 선택하고 실행합니다. 변경 검증, 회귀 검증, 명시적으로 요청된 test-first 경로를 소유합니다. 검증됨·실패·미검증을 구분합니다. |
 | 반복 개선 | [hillclimb](../skills/engineering/hillclimb/SKILL.md) | 명시적으로 호출하여 하나의 지표를 목표와 최소 시도 횟수에 따라 개선합니다. 측정 도구 검증·고정, 가설별 채택·원복, 결정 기록과 정체 대응을 소유하며 설계는 architect, 회귀 검증은 verify에 연결합니다. |
 | 리뷰 | [autoreview](../skills/engineering/autoreview/SKILL.md), [code-reviewer](../codex/agents/code-reviewer.toml) | 검토자는 읽기 전용으로 결함과 검증 공백을 판단합니다. 부모가 실행·수정·재검증을 소유합니다. 실행 증거가 없다는 이유만으로 코드 결함을 만들어내지 않습니다. |
 | 문서 | [documentation](../skills/engineering/documentation/SKILL.md) | 확정된 계약·용어·운영 제약·선택 이유가 지속돼야 할 때 기존 문서를 갱신합니다. 설계 결정은 architect가 소유합니다. |
 
-swe는 분류와 연결을 담당하며, 기본 구현 경로는 implement입니다. implement-issue는 기존의 준비된 체크아웃용 진입점으로 유지합니다. 설계만 요청되면 설계에서 끝나며, 구현 요청에서는 설계 후 구현과 검증을 계속합니다. 프로젝트 전체 감사나 관계없는 정리는 이 연결의 권한에 포함되지 않습니다.
+swe는 분류와 연결을 담당하며, 기본 구현 경로는 implement입니다. 설계만 요청되면 설계에서 끝나며, 구현 요청에서는 설계 후 구현과 검증을 계속합니다. 프로젝트 전체 감사나 관계없는 정리는 이 연결의 권한에 포함되지 않습니다.
 
 ## SWE 플레이북
 
@@ -65,7 +65,7 @@ swe는 Claude Code의 `disable-model-invocation: true`와 Codex의 `policy.allow
 
 architect, verify, hillclimb은 Claude Code의 `disable-model-invocation: true`와 Codex의 `policy.allow_implicit_invocation: false`로 자동 호출을 막습니다. 사용자가 스킬을 명시적으로 호출할 수 있으며, 실행 스킬은 필요한 단계에서 해당 SKILL.md를 직접 읽습니다. hillclimb은 `/hillclimb` 또는 `$hillclimb`으로 시작하는 독립 스킬이며 SWE 플레이북을 추가하지 않습니다.
 
-`implement`와 `implement-issue`의 명시적 호출 정책은 유지합니다. 테스트 주도 개발 요청은 verify의 test-first 경로로 처리하며 별도의 TDD 진입점은 두지 않습니다.
+`implement`의 명시적 호출 정책은 유지합니다. 테스트 주도 개발 요청은 verify의 test-first 경로로 처리하며 별도의 TDD 진입점은 두지 않습니다.
 
 참조 경로는 저장소와 전역 설치의 형제 스킬 디렉터리에서 모두 해석돼야 합니다. 관련 스킬을 함께 설치하고, 파일 이동 시 호출자와 전역 설치를 함께 갱신합니다. 설치·링크·메타데이터 확인은 행동 효과 평가와 구분합니다.
 
