@@ -51,10 +51,40 @@ unset OP_SERVICE_ACCOUNT_TOKEN
 op item edit "$ITEM_TITLE" --account my.1password.com "$FIELD_NAME[password]=$TOKEN" >/dev/null
 ```
 
-## Vault administration (service account limits, verified 2026-08-13)
+## Exact JSON field read (multiple concealed fields)
+
+`op --field NAME` and `--fields label=NAME` can silently return the wrong concealed field when an item has multiple concealed fields. For CI, config, or multi-secret items, extract the exact label from JSON and validate shape only:
+
+```bash
+value="$(
+  OP_LOAD_DESKTOP_APP_SETTINGS=false \
+    OP_BIOMETRIC_UNLOCK_ENABLED=false \
+    op item get "<item title>" --vault agents --format json </dev/null |
+    FIELD_LABEL="<label>" node -e 'let s="";process.stdin.on("data",d=>s+=d);process.stdin.on("end",()=>{const f=(JSON.parse(s).fields||[]).find(x=>x.label===process.env.FIELD_LABEL);if(!f?.value)process.exit(2);process.stdout.write(f.value);})'
+)"
+echo "field_len:${#value}"
+echo "field_has_newline:$(printf %s "$value" | wc -l | tr -d ' ')"
+```
+
+## Vault administration (service account limits)
 
 - Create vault: `op vault create <name>` — works.
 - Grant a person access to a service-created vault:
   `op vault user grant --vault <name> --user <user-id> --permissions allow_viewing,allow_editing,allow_managing` — works.
 - Delete a person-created vault: fails with 403; delete from the 1Password app/web instead.
 - `op item move --current-vault <a> --destination-vault <b>` re-creates the item with a new ID; update any `op://` references afterward.
+
+## Upgrading `op` at the stable path
+
+1. Download the official signed pkg from https://app-updates.agilebits.com/product_history/CLI2.
+2. Verify signature with `pkgutil --check-signature <pkg>` (Developer ID Installer: AgileBits Inc. `2BUA8C4S2C`, Apple-notarized).
+3. Extract and install without double-clicking (the GUI installer targets `/usr/local/bin`):
+   `pkgutil --expand-full <pkg> <dir> && install -m 755 <dir>/op.pkg/Payload/op ~/.local/bin/op`
+4. Re-run the prompt-free `whoami` check.
+
+## References
+
+- Official docs: https://developer.1password.com/docs/cli/get-started/
+- App-integration toggle: https://developer.1password.com/docs/cli/app-integration/
+- Known repeated-dialog bug: https://github.com/1Password/shell-plugins/issues/586
+- Upstream inspiration: https://github.com/steipete/agent-scripts (`skills/one-password`)
