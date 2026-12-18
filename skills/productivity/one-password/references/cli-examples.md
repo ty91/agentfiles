@@ -23,7 +23,7 @@ All of these follow the path-1 rules: prefix with the two override variables and
 
 ## Account routing
 
-- Default path: service account (`OP_SERVICE_ACCOUNT_TOKEN` from `~/.zshrc` + `--vault agents`). No `--account`, no `op signin` — either forces the desktop-app path.
+- Default path: service account (`OP_SERVICE_ACCOUNT_TOKEN` from `~/.config/op/agents-service-account-token` via `~/.profile` / `~/.zshenv` + `--vault agents`). No `--account`, no `op signin` — either forces the desktop-app path.
 - The exported token silently overrides `--account`; before any personal-account command, `unset OP_SERVICE_ACCOUNT_TOKEN` in that same shell.
 - Personal reads: `--account my.1password.com` only in a consented desktop flow. Account email is `ty91kr@gmail.com` (no dot).
 

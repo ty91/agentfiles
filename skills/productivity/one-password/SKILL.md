@@ -21,7 +21,7 @@ To update: download the official signed pkg from https://app-updates.agilebits.c
 
 ## Access paths (strict order)
 
-**1. Service account — default, zero prompts.** `OP_SERVICE_ACCOUNT_TOKEN` is exported from `~/.zshrc`, scoped to the `agents` vault (read+write). Every service-account command must set both `OP_LOAD_DESKTOP_APP_SETTINGS=false` and `OP_BIOMETRIC_UNLOCK_ENABLED=false`, and keep stdin off the terminal with `</dev/null`. The first variable prevents the desktop-app settings read that triggers the macOS dialog; the second is 1Password's official app-integration override.
+**1. Service account — default, zero prompts.** `OP_SERVICE_ACCOUNT_TOKEN` lives in `~/.config/op/agents-service-account-token` (mode `0600`) and is exported via `~/.profile` (sourced by `~/.zprofile`) and `~/.zshenv`, scoped to the `agents` vault (read+write). Every service-account command must set both `OP_LOAD_DESKTOP_APP_SETTINGS=false` and `OP_BIOMETRIC_UNLOCK_ENABLED=false`, and keep stdin off the terminal with `</dev/null`. The first variable prevents the desktop-app settings read that triggers the macOS dialog; the second is 1Password's official app-integration override.
 
 - Required command shape: `OP_LOAD_DESKTOP_APP_SETTINGS=false OP_BIOMETRIC_UNLOCK_ENABLED=false op item get "<item>" --vault agents ... </dev/null`
 - `--vault agents` is required on reads.
@@ -39,8 +39,9 @@ Verified service-account permission boundary (2026-08-13, op 2.38.1):
 **2. Desktop app — explicit consent only.** For items genuinely outside `agents` (the personal `Personal` vault). No automatic fallback.
 
 - STOP and ask in chat first: item name + why needed. Wait for yes.
-- After consent, in the SAME command: `unset OP_SERVICE_ACCOUNT_TOKEN` first, then use `--account my.1password.com`. The unset must happen in every shell — `~/.zshrc` re-exports the token on each shell init.
-- Desktop app integration is enabled on this machine, so no `op signin` is needed while the 1Password app is unlocked; the app handles authorization. If the app is locked, the command waits on the app's unlock prompt.
+- After consent, in the SAME command: `unset OP_SERVICE_ACCOUNT_TOKEN` first, then use `--account my.1password.com`. The unset must happen in every shell — `~/.zshenv` / `~/.profile` re-export the token on each shell init.
+- Desktop app integration is enabled on `air` and `mini`, so no `op signin` is needed while the 1Password app is unlocked; the app handles authorization.
+- **Shared `op-work` tmux session & remote routing to `air`**: Run consented Path-2 `op` commands inside a dedicated tmux server (`${TMPDIR:-/tmp}/op-work-tmux/op-work.sock`, session `op-work`, permanent keeper window `shell`, one disposable task window per task) rather than Rex or ad-hoc shells, so Touch ID approval is reused across all reads in that task; kill the task window when done. When running on `mini` (headless), check `air` online state via `tailscale status --json` and route Path-2 flows over non-interactive SSH to `air`. If `air` is offline or unreachable over SSH, report it and stop rather than firing an invisible prompt on `mini`.
 - The 1Password account email is `ty91kr@gmail.com` — NO dot. `ty91.kr@gmail.com` is not a user in this account and fails user lookups.
 - Read metadata only unless the task needs a value; never print values.
 
